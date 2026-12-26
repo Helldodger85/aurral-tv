@@ -54,5 +54,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk "aurral-tv-$VERSION.apk"
-          gh release create "$GITHUB_REF_NAME" "aurral-tv-$VERSION.apk" \
-            --title "Aurral TV $VERSION" --generate-notes
+          # A release made on the GitHub website already exists by the time this runs.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "aurral-tv-$VERSION.apk" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "aurral-tv-$VERSION.apk" \
+              --title "Aurral TV $VERSION" --generate-notes
+          fi
